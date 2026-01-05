@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bi en Línea - Prototipo Final Proactivo</title>
+    <style>
+        :root { --bi-blue: #0056b3; --bi-dark: #003366; --bg: #f4f7f9; --success: #28a745; --danger: #dc3545; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; }
+        
+        .navbar { background: var(--bi-dark); color: white; padding: 15px 5%; display: none; justify-content: space-between; align-items: center; }
+        .tabs { display: flex; background: white; border-bottom: 1px solid #ddd; display: none; }
+        .tab { padding: 15px 25px; cursor: pointer; font-weight: bold; color: #666; }
+        .tab.active { color: var(--bi-blue); border-bottom: 3px solid var(--bi-blue); }
+
+        .screen { display: none; padding: 20px; max-width: 900px; margin: auto; }
+        .active-screen { display: block; }
+
+        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; margin: 100px auto; text-align: center; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        
+        .btn { background: var(--bi-blue); color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s; }
+        .btn-withdraw { background: #eef6ff; color: var(--bi-blue); border: 1px solid var(--bi-blue); margin-top: 15px; }
+
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; position: relative; }
+        .progress-bg { background: #eee; height: 12px; border-radius: 6px; margin: 15px 0; }
+        .progress-fill { background: var(--bi-blue); height: 100%; width: 0%; transition: 0.8s; border-radius: 6px; }
+
+        .sub-row { display: grid; grid-template-columns: 50px 2fr 1fr 1fr; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-login" class="screen active-screen">
+        <div class="login-box">
+            <h2 style="color: var(--bi-dark)">Bi en Línea</h2>
+            <p>Acceso Seguro</p>
+            <input type="text" placeholder="Usuario">
+            <input type="password" placeholder="Contraseña">
+            <button class="btn" onclick="showScreen('summary')">Entrar</button>
+        </div>
+    </div>
+
+    <div id="nav-elements" style="display:none;">
+        <div class="navbar">
+            <span>Bi en Línea - Personas</span>
+            <span onclick="location.reload()" style="cursor:pointer">Cerrar Sesión 🚪</span>
+        </div>
+        <div class="tabs">
+            <div id="tab-summary" class="tab active" onclick="showScreen('summary')">Mi Resumen</div>
+            <div id="tab-program" class="tab" onclick="showScreen('program')">Programar Metas</div>
+            <div id="tab-subs" class="tab" onclick="showScreen('subs')">Suscripciones</div>
+        </div>
+    </div>
+
+    <div id="screen-summary" class="screen">
+        <div class="card" style="border-left: 6px solid var(--bi-blue);">
+            <p style="margin:0; color:#666;">Saldo Cuenta Monetaria</p>
+            <h1 id="main-balance" style="margin:10px 0; font-size: 32px; color: var(--bi-dark);">Q 5,000.00</h1>
+            <button class="btn" style="background: var(--success);" onclick="runSimulation()">⚡ Simular Depósito de Sueldo (+Q6,000)</button>
+        </div>
+
+        <div id="goals-container">
+            <p style="text-align: center; color: #999; margin-top: 30px;">No tienes metas activas.</p>
+        </div>
+    </div>
+
+    <div id="screen-program" class="screen">
+        <div class="card">
+            <h3>🎯 Crear Nueva Meta</h3>
+            <input type="text" id="goal-name" placeholder="¿Para qué es este ahorro?">
+            <input type="number" id="goal-target" placeholder="Monto Meta (Q)">
+            <label>Regla de Ahorro Automático:</label>
+            <select id="goal-rule">
+                <option value="0.10">Separar el 10% de mis ingresos</option>
+                <option value="0.20">Separar el 20% de mis ingresos</option>
+                <option value="0.30">Separar el 30% de mis ingresos</option>
+            </select>
+            <button class="btn" style="margin-top:20px;" onclick="saveGoal()">Activar Ahora</button>
+        </div>
+    </div>
+
+    <div id="screen-subs" class="screen">
+        <div class="card">
+            <h3>📺 Control de Suscripciones</h3>
+            <div class="sub-row"><div>🎬</div><div>Netflix</div><div>Q 75.00</div><div style="color:var(--danger)">⚠️ Sube a Q89</div></div>
+            <div class="sub-row"><div>🎵</div><div>Spotify</div><div>Q 95.00</div><div style="color:var(--success)">Estable</div></div>
+        </div>
+    </div>
+
+    <script>
+        let currentBalance = 5000;
+        let activeGoals = [];
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active-screen');
+            
+            if(screenId !== 'login') {
+                document.getElementById('nav-elements').style.display = 'block';
+                document.getElementById('nav-elements').querySelector('.navbar').style.display = 'flex';
+                document.getElementById('nav-elements').querySelector('.tabs').style.display = 'flex';
+                document.getElementById('tab-' + screenId).classList.add('active');
+            }
+        }
+
+        function saveGoal() {
+            const name = document.getElementById('goal-name').value;
+            const target = parseFloat(document.getElementById('goal-target').value);
+            const rule = parseFloat(document.getElementById('goal-rule').value);
+
+            if(!name || !target) return alert("Completa los datos.");
+
+            activeGoals.push({ name, target, rule, current: 0 });
+            alert("¡Meta creada!");
+            updateUI();
+            showScreen('summary');
+            document.getElementById('goal-name').value = "";
+            document.getElementById('goal-target').value = "";
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goals-container');
+            if(activeGoals.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 30px;">No tienes metas activas. Ve a la pestaña Programar.</p>';
+                return;
+            }
+
+            container.innerHTML = "<h3>Mis Metas Inteligentes</h3>";
+            activeGoals.forEach((g, index) => {
+                const percent = Math.min((g.current / g.target) * 100, 100);
+                container.innerHTML += `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between;">
+                            <strong>${g.name}</strong>
+                            <span style="color:var(--bi-blue);">Q ${g.current.toFixed(2)} / Q ${g.target}</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill" style="width: ${percent}%"></div></div>
+                        <button class="btn btn-withdraw" onclick="withdrawGoal(${index})">
+                            📥 Retirar Fondos y Finalizar Meta
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function runSimulation() {
+            if(activeGoals.length === 0) return alert("Crea una meta primero.");
+            const income = 6000;
+            let totalSaved = 0;
+            activeGoals.forEach(g => {
+                let saved = income * g.rule;
+                g.current += saved;
+                totalSaved += saved;
+            });
+            currentBalance += (income - totalSaved);
+            updateUI();
+            alert("¡Ingreso procesado y ahorros distribuidos!");
+        }
+
+        function withdrawGoal(index) {
+            let goal = activeGoals[index];
+            const amount = goal.current;
+            
+            // 1. Acreditar saldo a la cuenta principal
+            currentBalance += amount;
+            
+            // 2. Eliminar la meta del arreglo (Aquí es donde desaparece)
+            activeGoals.splice(index, 1);
+            
+            // 3. Actualizar UI
+            updateUI();
+            
+            alert(`🎉 ¡Felicidades! \n\nHas retirado Q ${amount.toFixed(2)} para tu meta "${goal.name}". \nEl dinero ya está en tu cuenta principal y la meta ha sido completada.`);
+        }
+
+        function updateUI() {
+            document.getElementById('main-balance').innerText = "Q " + currentBalance.toLocaleString(undefined, {minimumFractionDigits: 2});
+            renderGoals();
+        }
+    </script>
+</body>
+</html>
